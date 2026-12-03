@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS cards (
+  id SERIAL PRIMARY KEY,
+  subject TEXT NOT NULL CHECK (subject IN ('maths','english','science','life')),
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  stars INT NOT NULL DEFAULT 1 CHECK (stars BETWEEN 1 AND 3),
+  boss BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS kismat (
+  id SERIAL PRIMARY KEY,
+  text TEXT NOT NULL,
+  effect TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mela (
+  id SERIAL PRIMARY KEY,
+  text TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS games (
+  id SERIAL PRIMARY KEY,
+  winner TEXT NOT NULL,
+  players JSONB NOT NULL,
+  turns INT NOT NULL DEFAULT 0,
+  finished_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

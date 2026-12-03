@@ -1,0 +1,276 @@
+{
+ "cards": [
+  {
+   "subject": "maths",
+   "question": "What is 15% of 240?",
+   "answer": "36.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "maths",
+   "question": "Solve: x + 7 = 15. What is x?",
+   "answer": "8.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "maths",
+   "question": "A pen sells for ₹45 after a 10% discount. What was the marked price?",
+   "answer": "₹50.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "maths",
+   "question": "The angles of a triangle are in the ratio 2:3:4. What is the largest angle?",
+   "answer": "80°.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "maths",
+   "question": "A bus covers 180 km in 3 hours. At the same speed, how far does it go in 45 minutes?",
+   "answer": "45 km.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "maths",
+   "question": "The sum of three consecutive even numbers is 72. What is the largest one?",
+   "answer": "26.",
+   "stars": 3,
+   "boss": false
+  },
+  {
+   "subject": "english",
+   "question": "Give one synonym and one antonym of \"brave\".",
+   "answer": "for example courageous, and cowardly.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "english",
+   "question": "Correct this sentence: \"He don't like mangoes.\"",
+   "answer": "He doesn't like mangoes.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "english",
+   "question": "Spot the error: \"Neither of the boys have done his homework.\"",
+   "answer": "it should be \"has done\".",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "english",
+   "question": "What is the collective noun for a group of stars?",
+   "answer": "a constellation.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "english",
+   "question": "Change to passive voice: \"The teacher praised the class.\"",
+   "answer": "The class was praised by the teacher.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "english",
+   "question": "Use \"once in a blue moon\" in a sentence that shows what it means.",
+   "answer": "any sentence where it clearly means \"very rarely\".",
+   "stars": 3,
+   "boss": false
+  },
+  {
+   "subject": "science",
+   "question": "Which gas do plants take in for photosynthesis?",
+   "answer": "carbon dioxide.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "science",
+   "question": "What is the chemical formula of water?",
+   "answer": "H2O.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "science",
+   "question": "Which organelle is called the powerhouse of the cell?",
+   "answer": "the mitochondria.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "science",
+   "question": "A car speeds up from 10 m/s to 30 m/s in 5 seconds. What is its acceleration?",
+   "answer": "4 m/s².",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "science",
+   "question": "Why does the sky look blue? Answer in one line.",
+   "answer": "air scatters blue light more than other colours.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "science",
+   "question": "A steel nail sinks but a steel ship floats. Why?",
+   "answer": "the ship's shape displaces enough water to make its average density less than water.",
+   "stars": 3,
+   "boss": false
+  },
+  {
+   "subject": "life",
+   "question": "A friend did badly in a test and is upset. Say one helpful thing, and one thing you should not say.",
+   "answer": "any kind, encouraging line; anything that mocks or compares is out.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "life",
+   "question": "Name three ways to calm yourself before an exam.",
+   "answer": "for example slow breathing, starting revision early, and sleeping well.",
+   "stars": 1,
+   "boss": false
+  },
+  {
+   "subject": "life",
+   "question": "You get a shocking WhatsApp forward. Name two things to do before believing or sharing it.",
+   "answer": "check a trusted source, and check who wrote it and when.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "life",
+   "question": "A stranger online asks for your photo and home address. What do you do?",
+   "answer": "refuse, do not share, block, and tell a trusted adult.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "life",
+   "question": "You have ₹100 pocket money for the week. Make a quick budget out loud.",
+   "answer": "any sensible plan that adds up to ₹100 or less.",
+   "stars": 2,
+   "boss": false
+  },
+  {
+   "subject": "life",
+   "question": "Two friends are fighting and each wants you to take their side. What do you do?",
+   "answer": "listen to both, refuse to take sides, help them talk it out.",
+   "stars": 3,
+   "boss": false
+  },
+  {
+   "subject": "maths",
+   "question": "a bag is marked 40% above its ₹500 cost, then sold at a 10% discount. What is the selling price?",
+   "answer": "₹630.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "maths",
+   "question": "what is the smallest number divisible by 12, 15 and 20?",
+   "answer": "60.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "english",
+   "question": "word ladder, change COLD to WARM one letter at a time. Every step must be a real word.",
+   "answer": "for example COLD, CORD, WORD, WARD, WARM. Any valid path counts.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "english",
+   "question": "rewrite in reported speech: Ravi said, \"I finished my project yesterday.\"",
+   "answer": "Ravi said that he had finished his project the previous day.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "science",
+   "question": "a metal reacts with an acid and releases a gas that burns with a pop. Name the gas and one such metal.",
+   "answer": "hydrogen, and for example zinc, magnesium or iron.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "science",
+   "question": "I travel at about 3 lakh km per second and can be split into seven colours. What am I?",
+   "answer": "light.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "life",
+   "question": "you find a wallet with ₹500 on an empty road. Walk us through what you do and why.",
+   "answer": "look for honesty: try to find the owner or hand it to a teacher or the police.",
+   "stars": 3,
+   "boss": true
+  },
+  {
+   "subject": "life",
+   "question": "your exam is tomorrow and your best friend's birthday party is tonight. Plan your evening out loud.",
+   "answer": "look for time management and being honest with the friend.",
+   "stars": 3,
+   "boss": true
+  }
+ ],
+ "kismat": [
+  {
+   "text": "Scholarship! Collect 2 coins from the bank.",
+   "effect": "gain2"
+  },
+  {
+   "text": "Pickpocket in the bazaar! Pay 2 coins to the bank, if you have them.",
+   "effect": "pay2"
+  },
+  {
+   "text": "Express auto! Move forward 3 spaces.",
+   "effect": "fwd3"
+  },
+  {
+   "text": "Wrong turn! Go back 2 spaces.",
+   "effect": "back2"
+  },
+  {
+   "text": "Teacher's Day! The player with the fewest coins gets 3 coins from the bank.",
+   "effect": "fewest3"
+  },
+  {
+   "text": "Lucky customer! Your next correct answer pays double.",
+   "effect": "double"
+  },
+  {
+   "text": "Group study! Choose a partner. Solve your next challenge together and split the coins.",
+   "effect": "group"
+  },
+  {
+   "text": "Open book! On your next challenge you may ask the group for one hint.",
+   "effect": "hint"
+  },
+  {
+   "text": "Bargaining master! Your next Guru visit costs 8 coins instead of 10.",
+   "effect": "bargain"
+  },
+  {
+   "text": "Stock market crash! Every player with more than 8 coins pays 2 to the bank.",
+   "effect": "crash"
+  }
+ ],
+ "mela": [
+  "Everyone writes 5 English words starting with T in 30 seconds. Most words wins.",
+  "Mental maths face-off: first to call out 17 × 6. (It is 102.)",
+  "Name 6 things that float, in 20 seconds.",
+  "Alphabet race: one science word for each letter from A to E."
+ ]
+}

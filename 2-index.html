@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Bazaar</title>
+<style>
+:root{--ink:#1d2433;--bg:#f6f1e7;--card:#fff;--line:#e3dccb;--M:#e8833a;--E:#3b82c4;--S:#3aa675;--L:#a05bc4;--K:#e2b93b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 16px;font-weight:700;font-size:20px}header small{font-weight:400;color:#6b7280;margin-left:8px}
+main{max-width:980px;margin:0 auto;padding:0 12px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:#e9e3d3;color:var(--ink)}button.good{background:#2f9e6b}button.bad{background:#c4504a}button:disabled{opacity:.4;cursor:default}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:minmax(0,1fr) 300px}}
+#board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:4px;aspect-ratio:1;width:100%}
+.sp{border-radius:8px;color:#fff;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px;position:relative;min-height:0;overflow:hidden}
+.sp .pawns{position:absolute;bottom:1px;display:flex;gap:2px}.pawn{width:14px;height:14px;border-radius:50%;border:2px solid #fff;font-size:8px;display:flex;align-items:center;justify-content:center;color:#fff}
+.sp.M{background:var(--M)}.sp.E{background:var(--E)}.sp.S{background:var(--S)}.sp.L{background:var(--L)}.sp.K{background:var(--K);color:#3a2f00}.sp.C{background:#5b6475}
+#center{grid-column:2/7;grid-row:2/7;background:#fbf8f0;border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center}
+#die{font-size:48px}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;border:2px solid transparent;margin-bottom:6px;background:#faf7ef}
+.pl.on{border-color:var(--ink)}.tok{display:inline-block;width:18px;height:18px;border-radius:5px;margin-left:3px;font-size:10px;color:#fff;text-align:center;line-height:18px;background:#d8d2c2}
+.tok.M.has{background:var(--M)}.tok.E.has{background:var(--E)}.tok.S.has{background:var(--S)}.tok.L.has{background:var(--L)}
+.modal{position:fixed;inset:0;background:rgba(20,24,34,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+.modal .box{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%}
+.q{font-size:20px;margin:10px 0}.ans{background:#eef7f1;border-radius:10px;padding:10px;margin:10px 0}
+.timer{font-size:28px;font-weight:700}.tag{display:inline-block;padding:3px 10px;border-radius:99px;color:#fff;font-size:13px}
+.log{max-height:170px;overflow:auto;font-size:13px;color:#4b5563}.hide{display:none}
+</style></head><body>
+<header>Brain Bazaar <small>knowledge is money</small></header>
+<main>
+<div id="setup" class="panel">
+  <h2 style="margin-top:0">Who is playing?</h2>
+  <p>2 to 6 players. Leave a name empty to skip it.</p>
+  <div id="names" class="grid" style="grid-template-columns:1fr 1fr"></div>
+  <div class="row" style="margin-top:12px"><button id="start">Start game</button><a href="/teacher">Teacher page</a><span id="dbinfo" style="color:#6b7280;font-size:13px"></span></div>
+  <p style="font-size:14px;color:#4b5563">How to win: earn Brain Coins on challenge stalls, then visit the four Gurus (10 coins each) and beat a boss challenge to get a Mastery Token. First to hold all four tokens wins.</p>
+</div>
+<div id="game" class="hide"><div class="grid">
+  <div class="panel"><div id="board"></div></div>
+  <div>
+    <div class="panel"><div id="players"></div>
+      <div class="row"><button id="roll">Roll the die</button><button id="guru" class="alt">Visit a Guru</button></div>
+      <p id="status" style="min-height:40px"></p></div>
+    <div class="panel"><b>Log</b><div id="log" class="log"></div></div>
+  </div></div></div>
+</main>
+<div id="modal" class="modal hide"><div class="box" id="mbox"></div></div>
+<script>
+const SUBJ={M:{key:'maths',name:'Maths Mandi',col:'var(--M)'},E:{key:'english',name:'Shabd Bhandar',col:'var(--E)'},S:{key:'science',name:'Vigyan Gully',col:'var(--S)'},L:{key:'life',name:'Zindagi Junction',col:'var(--L)'}};
+const COLORS=['#e63946','#1d6fb8','#2a9d8f','#f4a261','#7b2cbf','#222'];
+// 24 spaces around a 7x7 ring. Corners: 0 Bazaar Gate, 6 Chai Break, 12 Grand Mela, 18 Power Cut.
+const KIND=[];{const stall=['M','E','S','L'];let s=0;for(let i=0;i<24;i++){if(i===0)KIND[i]='G';else if(i===6)KIND[i]='C';else if(i===12)KIND[i]='MELA';else if(i===18)KIND[i]='P';else if(i%6===3)KIND[i]='K';else KIND[i]=stall[s++%4];}}
+const RING=[];{for(let c=0;c<7;c++)RING.push([0,c]);for(let r=1;r<7;r++)RING.push([r,6]);for(let c=5;c>=0;c--)RING.push([6,c]);for(let r=5;r>=1;r--)RING.push([r,0]);}
+let deck=null,players=[],turn=0,turns=0,over=false;
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const draws={};function draw(list,key){if(!draws[key]||!draws[key].length)draws[key]=shuffle(list);return draws[key].pop();}
+function log(t){const d=el('div',t);$('log').prepend(d);}
+function status(t){$('status').textContent=t;}
+for(let i=0;i<6;i++){const inp=el('input');inp.placeholder='Player '+(i+1);inp.id='n'+i;$('names').append(inp);}
+fetch('/api/health').then(r=>r.json()).then(h=>{$('dbinfo').textContent=h.db==='neon'?'Cards from the Neon database':'Practice mode (no database connected)';}).catch(()=>{});
+$('start').onclick=async()=>{
+  const names=[...Array(6).keys()].map(i=>$('n'+i).value.trim()).filter(Boolean);
+  if(names.length<2){alert('Add at least 2 players.');return;}
+  try{deck=await (await fetch('/api/deck')).json();}catch(e){alert('Could not load the cards. Check the connection.');return;}
+  players=names.map((n,i)=>({name:n,color:COLORS[i],coins:5,pos:0,tokens:{M:0,E:0,S:0,L:0},skip:false,dbl:false,cheap:false}));
+  turn=0;turns=0;over=false;$('setup').classList.add('hide');$('game').classList.remove('hide');buildBoard();begin();
+};
+function buildBoard(){
+  const b=$('board');b.innerHTML='';
+  RING.forEach(([r,c],i)=>{const k=KIND[i];const s=el('div',null,'sp '+(k.length===1&&'MESL'.includes(k)?k:k==='K'?'K':'C'));s.style.gridRow=r+1;s.style.gridColumn=c+1;s.id='sp'+i;
+    const label={G:'Bazaar Gate',C:'Chai Break',MELA:'Grand Mela',P:'Power Cut',K:'Kismat'}[k]||SUBJ[k].name;s.append(el('span',label));s.append(el('div',null,'pawns'));b.append(s);});
+  const c=el('div',null);c.id='center';c.append(el('div','Brain Bazaar'));const d=el('div','🎲');d.id='die';c.append(d);c.append(el('div','Four Gurus wait in the middle.'));b.append(c);
+}
+function render(){
+  document.querySelectorAll('.pawns').forEach(p=>p.innerHTML='');
+  players.forEach((p,i)=>{const pw=el('div',String(i+1),'pawn');pw.style.background=p.color;$('sp'+p.pos).querySelector('.pawns').append(pw);});
+  const box=$('players');box.innerHTML='';
+  players.forEach((p,i)=>{const d=el('div',null,'pl'+(i===turn?' on':''));const l=el('div');const dot=el('span','● ');dot.style.color=p.color;l.append(dot,el('b',p.name),el('span','  '+p.coins+' coins'));
+    const t=el('div');Object.keys(SUBJ).forEach(k=>{const x=el('span',k,'tok '+k+(p.tokens[k]?' has':''));t.append(x);});d.append(l,t);box.append(d);});
+}
+function modal(build){const b=$('mbox');b.innerHTML='';build(b);$('modal').classList.remove('hide');}
+function closeModal(){$('modal').classList.add('hide');}
+function begin(){
+  const p=players[turn];render();
+  if(p.coins<=0){p.coins+=2;log(p.name+' had 0 coins: Daan rule, +2 from the bank.');}
+  if(p.skip){p.skip=false;log(p.name+' skips a turn (Power Cut).');status(p.name+' skips this turn.');setTimeout(next,1200);render();return;}
+  status(p.name+', your turn. Roll the die, or visit a Guru.');
+  $('roll').disabled=false;$('guru').disabled=p.coins<(p.cheap?8:10);
+}
+function next(){if(over)return;turn=(turn+1)%players.length;turns++;begin();}
+function lock(){$('roll').disabled=true;$('guru').disabled=true;}
+$('roll').onclick=()=>{lock();const p=players[turn];const n=1+Math.floor(Math.random()*6);$('die').textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][n];
+  log(p.name+' rolled '+n+'.');move(p,n);land(p);};
+function move(p,n){const old=p.pos;p.pos=(p.pos+n+24)%24;if(n>0&&p.pos<old){p.coins+=2;log(p.name+' passed the Bazaar Gate: +2 coins.');}if(n>0&&p.pos===0&&old!==0){}}
+function land(p,again){
+  render();const k=KIND[p.pos];
+  if('MESL'.includes(k))return challenge(p,k);
+  if(k==='K'&&!again)return kismat(p);
+  if(k==='MELA')return mela(p);
+  if(k==='P'){p.skip=true;log(p.name+' hit a Power Cut: skips the next turn.');return info('Power Cut','Skip your next turn.',p);}
+  if(k==='C')return info('Chai Break','Rest. Nothing happens.',p);
+  if(k==='G')return info('Bazaar Gate','You are back at the start.',p);
+  next();
+}
+function info(title,text,p){modal(b=>{b.append(el('h2',title),el('p',text));const x=el('button','OK');x.onclick=()=>{closeModal();render();next();};b.append(x);});}
+function startTimer(sec,out){let t=sec;out.textContent=t+'s';const h=setInterval(()=>{t--;out.textContent=Math.max(t,0)+'s';if(t<=0||!document.body.contains(out))clearInterval(h);},1000);}
+function challenge(p,k){
+  const pool=deck.cards.filter(c=>c.subject===SUBJ[k].key&&!c.boss);
+  if(!pool.length){return info(SUBJ[k].name,'No cards for this stall yet. Ask the teacher to add some.',p);}
+  const c=draw(pool,'c'+k);
+  modal(b=>{const tag=el('span',SUBJ[k].name+'  '+'★'.repeat(c.stars),'tag');tag.style.background=SUBJ[k].col;b.append(tag);
+    b.append(el('div',p.name+' is on the clock. The player to the right reads the question.'));b.append(el('div',c.question,'q'));
+    const tm=el('div',null,'timer');b.append(tm);startTimer(60,tm);
+    const a=el('div',null,'ans hide');a.append(el('b','Answer: '),el('span',c.answer));b.append(a);
+    const show=el('button','Show answer','alt');const r=el('button','Answered right','good hide'),w=el('button','Wrong or passed','bad hide');
+    show.onclick=()=>{a.classList.remove('hide');r.classList.remove('hide');w.classList.remove('hide');show.classList.add('hide');};
+    r.onclick=()=>{let g=c.stars;if(p.dbl){g*=2;p.dbl=false;}p.coins+=g;log(p.name+' got it right: +'+g+' coins.');closeModal();render();next();};
+    w.onclick=()=>{log(p.name+' missed it. The reader may try it for 1 coin.');closeModal();render();next();};
+    const row=el('div',null,'row');row.append(show,r,w);b.append(row);});
+}
+function kismat(p){
+  const c=draw(deck.kismat,'k');log(p.name+' drew Kismat: '+c.text);
+  const others=players.filter(x=>x!==p);
+  switch(c.effect){
+    case 'gain2':p.coins+=2;break;case 'pay2':p.coins=Math.max(0,p.coins-2);break;
+    case 'fewest3':{const m=Math.min(...players.map(x=>x.coins));players.filter(x=>x.coins===m).forEach(x=>x.coins+=3);break;}
+    case 'double':p.dbl=true;break;case 'bargain':p.cheap=true;break;
+    case 'crash':players.forEach(x=>{if(x.coins>8)x.coins-=2;});break;
+  }
+  modal(b=>{b.append(el('h2','Kismat'),el('p',c.text,'q'));const x=el('button','OK');
+    x.onclick=()=>{closeModal();if(c.effect==='fwd3'){move(p,3);land(p,true);}else if(c.effect==='back2'){move(p,-2);land(p,true);}else{render();next();}};b.append(x);});
+}
+function mela(p){
+  const t=draw(deck.mela,'m');
+  modal(b=>{b.append(el('h2','Grand Mela'),el('p','Whole group, 30 seconds:'),el('div',t.text,'q'));const tm=el('div',null,'timer');b.append(tm);startTimer(30,tm);
+    b.append(el('p','Who won? The winner takes 3 coins.'));const row=el('div',null,'row');
+    players.forEach(x=>{const y=el('button',x.name,'alt');y.onclick=()=>{x.coins+=3;log(x.name+' won the Grand Mela: +3 coins.');closeModal();render();next();};row.append(y);});
+    const n=el('button','Nobody','alt');n.onclick=()=>{closeModal();next();};row.append(n);b.append(row);});
+}
+$('guru').onclick=()=>{
+  lock();const p=players[turn];const cost=p.cheap?8:10;
+  const open=Object.keys(SUBJ).filter(k=>!p.tokens[k]);
+  modal(b=>{b.append(el('h2','Visit a Guru'),el('p','Costs '+cost+' coins if you win. Fail and you pay 2 coins as dakshina.'));const row=el('div',null,'row');
+    open.forEach(k=>{const x=el('button',SUBJ[k].name);x.style.background=SUBJ[k].col;x.onclick=()=>boss(p,k,cost);row.append(x);});
+    const cancel=el('button','Back','alt');cancel.onclick=()=>{closeModal();begin();};row.append(cancel);b.append(row);});
+};
+function boss(p,k,cost){
+  const pool=deck.cards.filter(c=>c.subject===SUBJ[k].key&&c.boss);
+  if(!pool.length){modal(b=>{b.append(el('p','No boss cards for this Guru yet. Ask the teacher to add one.'));const x=el('button','Back');x.onclick=()=>{closeModal();begin();};b.append(x);});return;}
+  const c=draw(pool,'b'+k);
+  modal(b=>{const tag=el('span',SUBJ[k].name+' Guru, boss ★★★','tag');tag.style.background=SUBJ[k].col;b.append(tag);b.append(el('div',c.question,'q'));
+    const tm=el('div',null,'timer');b.append(tm);startTimer(90,tm);
+    const a=el('div',null,'ans hide');a.append(el('b','Answer: '),el('span',c.answer));b.append(a);
+    const show=el('button','Show answer','alt');const r=el('button','Beat the boss','good hide'),w=el('button','Failed','bad hide');
+    show.onclick=()=>{a.classList.remove('hide');r.classList.remove('hide');w.classList.remove('hide');show.classList.add('hide');};
+    r.onclick=()=>{p.coins-=cost;p.cheap=false;p.tokens[k]=1;log(p.name+' beat the '+SUBJ[k].name+' Guru and earned a Mastery Token.');closeModal();render();
+      if(Object.values(p.tokens).every(Boolean))return win(p);next();};
+    w.onclick=()=>{p.coins=Math.max(0,p.coins-2);log(p.name+' failed the Guru and paid 2 coins.');closeModal();render();next();};
+    const row=el('div',null,'row');row.append(show,r,w);b.append(row);});
+}
+async function win(p){
+  over=true;lock();
+  try{await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({winner:p.name,turns,players:players.map(x=>({name:x.name,coins:x.coins,tokens:Object.values(x.tokens).filter(Boolean).length}))})});}catch(e){}
+  modal(b=>{b.append(el('h2','🏆 '+p.name+' is the Bazaar Badshah!'),el('p','All four Mastery Tokens collected in '+turns+' turns. The result is saved.'));const x=el('button','Play again');x.onclick=()=>location.reload();b.append(x);});
+}
+</script></body></html>

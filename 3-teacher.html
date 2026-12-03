@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brain Bazaar: teacher page</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f1e7;color:#1d2433;margin:0}main{max-width:760px;margin:0 auto;padding:16px}
+.p{background:#fff;border:1px solid #e3dccb;border-radius:14px;padding:16px;margin-bottom:12px}input,select,textarea,button{font:inherit;padding:9px;border-radius:10px;border:1px solid #e3dccb;width:100%;margin:4px 0}
+button{background:#1d2433;color:#fff;border:0;cursor:pointer;width:auto;padding:9px 16px}.c{border-top:1px solid #eee;padding:8px 0;display:flex;gap:8px;justify-content:space-between}.c button{background:#c4504a;padding:4px 10px}</style></head><body><main>
+<h1>Teacher page</h1><p><a href="/">Back to the game</a></p>
+<div class="p"><h2>Add a card</h2>
+<input id="pin" type="password" placeholder="Teacher PIN">
+<select id="subject"><option value="maths">Maths</option><option value="english">English</option><option value="science">Science</option><option value="life">Life skills</option></select>
+<textarea id="question" rows="3" placeholder="Question"></textarea><textarea id="answer" rows="2" placeholder="Answer"></textarea>
+<select id="stars"><option value="1">★ easy (1 coin)</option><option value="2">★★ medium (2 coins)</option><option value="3">★★★ hard (3 coins)</option></select>
+<label><input type="checkbox" id="boss" style="width:auto"> Boss card for the Gurus (use ★★★)</label><br><button id="add">Add card</button> <span id="msg"></span></div>
+<div class="p"><h2>All cards</h2><div id="list"></div></div>
+<div class="p"><h2>Recent games</h2><div id="games"></div></div>
+<script>
+const $=id=>document.getElementById(id);const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e;};
+async function load(){const d=await (await fetch('/api/deck')).json();const l=$('list');l.innerHTML='';
+ d.cards.forEach(c=>{const r=document.createElement('div');r.className='c';const t=el('div',c.subject+' '+'★'.repeat(c.stars)+(c.boss?' (boss)':'')+': '+c.question+'  → '+c.answer);const b=el('button','Delete');
+  b.onclick=async()=>{if(!confirm('Delete this card?'))return;const x=await fetch('/api/cards/'+c.id,{method:'DELETE',headers:{'x-teacher-pin':$('pin').value}});if(x.ok)load();else $('msg').textContent='Enter the teacher PIN first.';};r.append(t,b);l.append(r);});
+ const g=await (await fetch('/api/games')).json();const gl=$('games');gl.innerHTML='';if(!g.length)gl.textContent='No games yet.';
+ g.forEach(x=>gl.append(el('div',new Date(x.finished_at).toLocaleString()+': '+x.winner+' won in '+x.turns+' turns ('+x.players.map(p=>p.name).join(', ')+')')));}
+$('add').onclick=async()=>{const body={subject:$('subject').value,question:$('question').value,answer:$('answer').value,stars:$('stars').value,boss:$('boss').checked};
+ const x=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json','x-teacher-pin':$('pin').value},body:JSON.stringify(body)});
+ const j=await x.json();$('msg').textContent=x.ok?'Added.':(j.error||'Failed');if(x.ok){$('question').value='';$('answer').value='';load();}};
+load();
+</script></main></body></html>

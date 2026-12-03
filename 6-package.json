@@ -1,0 +1,9 @@
+{
+  "name": "brain-bazaar",
+  "version": "1.0.0",
+  "description": "Brain Bazaar: a board game where knowledge is money. Web app for Class 8 tutoring, with a Neon Postgres database.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "seed": "node seed.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.11.3" }
+}
